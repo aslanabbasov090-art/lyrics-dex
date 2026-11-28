@@ -1,1 +1,26 @@
-
+name: build-dex
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project
+        run: unzip -q lyrics-dex.zip -d work
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Build
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: bash work/lyrics-dex/tools/build.sh
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.9.0-build${{ github.run_number }}
+          name: player universal+ 0.9.0 (build ${{ github.run_number }})
+          files: work/lyrics-dex/build/player_universal.plugin
